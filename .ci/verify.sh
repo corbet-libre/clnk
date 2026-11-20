@@ -21,7 +21,11 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 wasm-pack test --headless --chrome -- --locked
 rustup run nightly rustc --version
+NIGHTLY_RUSTC="$(rustup which --toolchain nightly rustc)"
 NIGHTLY_CARGO="$(rustup which --toolchain nightly cargo)"
+NIGHTLY_BIN="$(dirname "$NIGHTLY_RUSTC")"
+# The branch-coverage flags are nightly-only: cargo, rustc and PATH must all name the nightly toolchain.
+export RUSTC="$NIGHTLY_RUSTC" CARGO="$NIGHTLY_CARGO" PATH="$NIGHTLY_BIN:$PATH" RUSTUP_TOOLCHAIN=nightly
 "$NIGHTLY_CARGO" llvm-cov --version
 "$NIGHTLY_CARGO" llvm-cov --locked --branch --all-targets --json --output-path coverage.json --ignore-filename-regex '/tests/'
 "$NIGHTLY_CARGO" llvm-cov report --lcov --output-path coverage.lcov --ignore-filename-regex '/tests/'
